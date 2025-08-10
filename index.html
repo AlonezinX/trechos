@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>trechos - lty</title>
+<style>
+  /* Reset simples */
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    margin: 0; padding: 0;
+    background: #fff;
+    color: #5a2e8a;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  header {
+    background: #f8f5ff;
+    padding: 18px 15px;
+    border-bottom: 3px solid #8a55cc;
+    text-align: center;
+    font-weight: 700;
+    font-size: 1.8rem;
+    color: #5a2e8a;
+  }
+  main {
+    flex-grow: 1;
+    max-width: 900px;
+    margin: 20px auto;
+    padding: 0 15px 40px;
+  }
+  /* Login simples */
+  #login-screen {
+    max-width: 400px;
+    margin: 150px auto;
+    padding: 25px 20px;
+    border: 2px solid #8a55cc;
+    border-radius: 10px;
+    background: #faf9ff;
+  }
+  #login-screen h2 {
+    margin-bottom: 20px;
+    text-align: center;
+  }
+  #login-screen input {
+    width: 100%;
+    padding: 10px 12px;
+    font-size: 1.1rem;
+    border: 2px solid #b89ee7;
+    border-radius: 6px;
+    margin-bottom: 15px;
+    color: #5a2e8a;
+  }
+  #login-screen button {
+    width: 100%;
+    background: #7a43e2;
+    border: none;
+    padding: 12px;
+    font-size: 1.1rem;
+    color: white;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 700;
+    transition: background-color 0.3s ease;
+  }
+  #login-screen button:hover {
+    background: #5c2ec4;
+  }
+  #login-error {
+    color: #c33434;
+    margin-bottom: 15px;
+    text-align: center;
+  }
+  /* Área app */
+  #app {
+    display: none;
+  }
+  #logout-btn {
+    background: transparent;
+    border: 2px solid #8a55cc;
+    color: #8a55cc;
+    font-weight: 700;
+    padding: 8px 16px;
+    border-radius: 8px;
+    cursor: pointer;
+    float: right;
+    margin-bottom: 20px;
+    transition: background-color 0.3s ease;
+  }
+  #logout-btn:hover {
+    background: #8a55cc;
+    color: white;
+  }
+  #welcome {
+    font-size: 1.1rem;
+    margin-bottom: 15px;
+    font-weight: 600;
+  }
+  #search {
+    width: 100%;
+    padding: 10px 15px;
+    font-size: 1rem;
+    border-radius: 10px;
+    border: 2px solid #b89ee7;
+    margin-bottom: 20px;
+    color: #5a2e8a;
+  }
+  form#add-trecho {
+    margin-bottom: 25px;
+    border: 2px solid #8a55cc;
+    padding: 20px;
+    border-radius: 10px;
+    background: #faf9ff;
+  }
+  form#add-trecho label {
+    font-weight: 600;
+    margin-bottom: 6px;
+    display: block;
+    color: #5a2e8a;
+  }
+  form#add-trecho input[type=text],
+  form#add-trecho textarea {
+    width: 100%;
+    padding: 8px 10px;
+    border-radius: 6px;
+    border: 1.5px solid #b89ee7;
+    font-size: 1rem;
+    margin-bottom: 15px;
+    resize: vertical;
+    color: #5a2e8a;
+  }
+  #color-picker {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 15px;
+  }
+  .color-circle {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: border-color 0.3s ease;
+  }
+  .color-circle.selected {
+    border-color: #5a2e8a;
+  }
+  form#add-trecho button {
+    background: #7a43e2;
+    color: white;
+    border: none;
+    padding: 14px 20px;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 1.1rem;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+  }
+  form#add-trecho button:hover {
+    background: #5c2ec4;
+  }
+
+  .trechos-section {
+    margin-bottom: 40px;
+  }
+  .trechos-section h3 {
+    border-bottom: 2px solid #8a55cc;
+    padding-bottom: 6px;
+    margin-bottom: 15px;
+    color: #5a2e8a;
+  }
+  .trecho-card {
+    background: #f8f6ff;
+    border-radius: 12px;
+    padding: 18px 20px 18px 28px;
+    margin-bottom: 15px;
+    position: relative;
+    box-shadow: 0 2px 6px rgba(138, 85, 204, 0.15);
+    transition: background-color 0.4s ease;
+    color: #4a276e;
+  }
+  .trecho-card.used {
+    background-color: #d3d3d3;
+    color: #555 !important;
+  }
+  .trecho-card .color-bar {
+    width: 8px;
+    height: 100%;
+    background-color: var(--color);
+    position: absolute;
+    top: 0;
+    left: 0;
+    border-radius: 12px 0 0 12px;
+  }
+  .trecho-card .titulo {
+    font-weight: 700;
+    font-size: 1.3rem;
+    margin-bottom: 8px;
+  }
+  .trecho-card .dono {
+    font-style: italic;
+    font-size: 0.9rem;
+    margin-bottom: 12px;
+    color: #7a43e2;
+  }
+  .trecho-card .letra {
+    white-space: pre-wrap;
+    margin-bottom: 15px;
+    font-size: 1.05rem;
+  }
+  .trecho-card button, .trecho-card label {
+    cursor: pointer;
+    font-weight: 600;
+    background: transparent;
+    border: none;
+    color: #7a43e2;
+    font-size: 1rem;
+    margin-right: 15px;
+    transition: color 0.3s ease;
+  }
+  .trecho-card button:hover, .trecho-card label:hover {
+    color: #5c2ec4;
+    text-decoration: underline;
+  }
+  .checkbox-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    user-select: none;
+  }
+  /* Clear floats */
+  .clearfix::after {
+    content: "";
+    display: block;
+    clear: both;
+  }
+  footer {
+    padding: 15px;
+    text-align: center;
+    color: #8a55cc;
+    font-weight: 600;
+  }
+</style>
+</head>
+<body>
+
+<header>trechos - lty</header>
+
+<div id="login-screen">
+  <h2>Entre com seu nome</h2>
+  <div id="login-error"></div>
+  <input type="text" id="username-input" placeholder="Seu nome..." />
+  <button id="login-btn">Entrar</button>
+</div>
+
+<main id="app">
+  <button id="logout-btn" title="Sair">Sair</button>
+  <div id="welcome"></div>
+  <input type="text" id="search" placeholder="Pesquisar por trecho ou dono..." />
+
+  <form id="add-trecho">
+    <label for="nome-trecho">Nome do trecho</label>
+    <input type="text" id="nome-trecho" required />
+
+    <label for="letra-trecho">Letra / trecho</label>
+    <textarea id="letra-trecho" rows="5" required></textarea>
+
+    <label>Escolha a cor do card</label>
+    <div id="color-picker"></div>
+
+    <button type="submit">Adicionar trecho</button>
+  </form>
+
+  <section class="trechos-section">
+    <h3>Seus trechos</h3>
+    <div id="meus-trechos-list"></div>
+  </section>
+
+  <section class="trechos-section">
+    <h3>Outros trechos</h3>
+    <div id="outros-trechos-list"></div>
+  </section>
+</main>
+
+<footer>
+  Feito para salvar as letras das músicas 
+</footer>
+
+<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore-compat.js"></script>
+
+<script>
+  // Firebase config
+  const firebaseConfig = {
+    apiKey: "AIzaSyCH-PS8nnJAnqrgXb0SbSEUo2W5IYNKsVg",
+  authDomain: "notas-828d2.firebaseapp.com",
+  databaseURL: "https://notas-828d2-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "notas-828d2",
+  storageBucket: "notas-828d2.firebasestorage.app",
+  messagingSenderId: "744534041683",
+  appId: "1:744534041683:web:f514bf783235d2757692a6"
+  };
+
+  firebase.initializeApp(firebaseConfig);
+  const db = firebase.firestore();
+
+  // UI refs
+  const loginScreen = document.getElementById("login-screen");
+  const loginBtn = document.getElementById("login-btn");
+  const usernameInput = document.getElementById("username-input");
+  const loginError = document.getElementById("login-error");
+
+  const app = document.getElementById("app");
+  const logoutBtn = document.getElementById("logout-btn");
+  const welcome = document.getElementById("welcome");
+  const searchInput = document.getElementById("search");
+
+  const nomeTrechoInput = document.getElementById("nome-trecho");
+  const letraTrechoInput = document.getElementById("letra-trecho");
+  const addTrechoForm = document.getElementById("add-trecho");
+  const colorPicker = document.getElementById("color-picker");
+
+  const meusTrechosList = document.getElementById("meus-trechos-list");
+  const outrosTrechosList = document.getElementById("outros-trechos-list");
+
+  // Cores disponíveis
+  const coresDisponiveis = ["#a084cc", "#8e44ad", "#bb8fce", "#9b59b6", "#6a0dad", "#d2b4de", "#c39bd3"];
+  let corSelecionada = coresDisponiveis[0];
+
+  // Usuário atual armazenado no localStorage
+  let usuario = null;
+
+  // Montar seletor de cores
+  function montarColorPicker() {
+    colorPicker.innerHTML = "";
+    coresDisponiveis.forEach(cor => {
+      const circle = document.createElement("span");
+      circle.classList.add("color-circle");
+      circle.style.backgroundColor = cor;
+      if (cor === corSelecionada) circle.classList.add("selected");
+      circle.title = cor;
+      circle.addEventListener("click", () => {
+        corSelecionada = cor;
+        montarColorPicker();
+      });
+      colorPicker.appendChild(circle);
+    });
+  }
+  montarColorPicker();
+
+  // Mostrar / esconder telas
+  function mostrarLogin() {
+    loginScreen.style.display = "block";
+    app.style.display = "none";
+  }
+  function mostrarApp() {
+    loginScreen.style.display = "none";
+    app.style.display = "block";
+  }
+
+  // Valida nome usuário
+  function validarNome(nome) {
+    return nome.trim().length >= 3;
+  }
+
+  // Login simples por nome de usuário
+  loginBtn.addEventListener("click", () => {
+    const nome = usernameInput.value.trim();
+    loginError.textContent = "";
+    if (!validarNome(nome)) {
+      loginError.textContent = "Digite um nome válido (mínimo 3 caracteres).";
+      return;
+    }
+    // Salva no localStorage
+    localStorage.setItem("usuarioTrechosLty", nome);
+    usuario = nome;
+    welcome.textContent = `Bem-vindo, ${usuario}!`;
+    mostrarApp();
+    carregarTrechos();
+  });
+
+  // Logout
+  logoutBtn.addEventListener("click", () => {
+    localStorage.removeItem("usuarioTrechosLty");
+    usuario = null;
+    mostrarLogin();
+    meusTrechosList.innerHTML = "";
+    outrosTrechosList.innerHTML = "";
+    searchInput.value = "";
+  });
+
+  // Checa se já tem usuário salvo localmente
+  window.onload = () => {
+    const nomeSalvo = localStorage.getItem("usuarioTrechosLty");
+    if (nomeSalvo && validarNome(nomeSalvo)) {
+      usuario = nomeSalvo;
+      welcome.textContent = `Bem-vindo, ${usuario}!`;
+      mostrarApp();
+      carregarTrechos();
+    } else {
+      mostrarLogin();
+    }
+  };
+
+  // Array local dos trechos
+  let trechos = [];
+
+  // Renderizar trechos na tela
+  function renderizarTrechos() {
+    const filtro = searchInput.value.trim().toLowerCase();
+    // Filtra por nome do trecho ou dono (usuario)
+    const filtrados = trechos.filter(t => 
+      t.nomeTrecho.toLowerCase().includes(filtro) ||
+      t.dono.toLowerCase().includes(filtro)
+    );
+
+    const meus = filtrados.filter(t => t.dono === usuario);
+    const outros = filtrados.filter(t => t.dono !== usuario);
+
+    meusTrechosList.innerHTML = meus.length ? "" : "<p>Você não tem trechos salvos.</p>";
+    outrosTrechosList.innerHTML = outros.length ? "" : "<p>Nenhum trecho encontrado.</p>";
+
+    meus.forEach(t => meusTrechosList.appendChild(criarCardTrecho(t)));
+    outros.forEach(t => outrosTrechosList.appendChild(criarCardTrecho(t)));
+  }
+
+  // Cria um card
+  function criarCardTrecho(t) {
+    const card = document.createElement("div");
+    card.className = "trecho-card";
+    if (t.jaUsado) card.classList.add("used");
+    card.style.setProperty("--color", t.cor || coresDisponiveis[0]);
+
+    const colorBar = document.createElement("div");
+    colorBar.className = "color-bar";
+    card.appendChild(colorBar);
+
+    const titulo = document.createElement("div");
+    titulo.className = "titulo";
+    titulo.textContent = t.nomeTrecho;
+    card.appendChild(titulo);
+
+    const dono = document.createElement("div");
+    dono.className = "dono";
+    dono.textContent = "Dono: " + t.dono;
+    card.appendChild(dono);
+
+    const letra = document.createElement("div");
+    letra.className = "letra";
+    letra.textContent = t.letra;
+    card.appendChild(letra);
+
+    // Checkbox já usado
+    const usadoLabel = document.createElement("label");
+    usadoLabel.className = "checkbox-label";
+    usadoLabel.title = "Marcar como já usado";
+
+    const usadoCheckbox = document.createElement("input");
+    usadoCheckbox.type = "checkbox";
+    usadoCheckbox.checked = !!t.jaUsado;
+    usadoCheckbox.style.cursor = "pointer";
+    usadoCheckbox.addEventListener("change", () => toggleJaUsado(t.id, usadoCheckbox.checked));
+
+    usadoLabel.appendChild(usadoCheckbox);
+    usadoLabel.appendChild(document.createTextNode("Já usado"));
+    card.appendChild(usadoLabel);
+
+    // Só dono pode editar e excluir
+    if (t.dono === usuario) {
+      const btnEditar = document.createElement("button");
+      btnEditar.textContent = "Editar";
+      btnEditar.addEventListener("click", () => iniciarEdicao(t));
+      card.appendChild(btnEditar);
+
+      const btnExcluir = document.createElement("button");
+      btnExcluir.textContent = "Excluir";
+      btnExcluir.addEventListener("click", () => excluirTrecho(t.id));
+      card.appendChild(btnExcluir);
+    }
+
+    return card;
+  }
+
+  // Toggle já usado no firestore
+  async function toggleJaUsado(id, valor) {
+    try {
+      await db.collection("trechos").doc(id).update({ jaUsado: valor });
+    } catch (e) {
+      alert("Erro ao atualizar status 'já usado'.");
+      console.error(e);
+    }
+  }
+
+  // Adicionar / editar trecho
+  let editandoId = null;
+
+  addTrechoForm.addEventListener("submit", async e => {
+    e.preventDefault();
+
+    const nomeTrecho = nomeTrechoInput.value.trim();
+    const letraTrecho = letraTrechoInput.value.trim();
+
+    if (!nomeTrecho || !letraTrecho) {
+      alert("Preencha nome e letra do trecho");
+      return;
+    }
+
+    const dados = {
+      nomeTrecho,
+      letra: letraTrecho,
+      cor: corSelecionada,
+      jaUsado: false,
+      dono: usuario,
+      createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+    };
+
+    try {
+      if (editandoId) {
+        await db.collection("trechos").doc(editandoId).update(dados);
+        editandoId = null;
+        addTrechoForm.querySelector("button").textContent = "Adicionar trecho";
+      } else {
+        await db.collection("trechos").add(dados);
+      }
+      addTrechoForm.reset();
+      corSelecionada = coresDisponiveis[0];
+      montarColorPicker();
+    } catch (err) {
+      alert("Erro ao salvar trecho.");
+      console.error(err);
+    }
+  });
+
+  // Inicia edição
+  function iniciarEdicao(t) {
+    nomeTrechoInput.value = t.nomeTrecho;
+    letraTrechoInput.value = t.letra;
+    corSelecionada = t.cor;
+    montarColorPicker();
+    editandoId = t.id;
+    addTrechoForm.querySelector("button").textContent = "Salvar alteração";
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  // Excluir trecho
+  async function excluirTrecho(id) {
+    if (!confirm("Tem certeza que quer excluir este trecho?")) return;
+    try {
+      await db.collection("trechos").doc(id).delete();
+    } catch (e) {
+      alert("Erro ao excluir trecho.");
+      console.error(e);
+    }
+  }
+
+  // Buscar trechos (local)
+  searchInput.addEventListener("input", renderizarTrechos);
+
+  // Carregar trechos do Firestore e atualizar local e UI
+  function carregarTrechos() {
+    db.collection("trechos").orderBy("createdAt", "desc").onSnapshot(snapshot => {
+      trechos = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+      renderizarTrechos();
+    }, err => {
+      console.error("Erro ao carregar trechos: ", err);
+    });
+  }
+</script>
+
+</body>
+</html>
